@@ -1035,7 +1035,10 @@ recombineLL = function(olddata, newdata, targetnames, strict.factors, subset.ind
 
   targetdata = olddata[targetnames]
   olddata = dropNamed(olddata, targetnames)
-  unsubsetdata = olddata[-subset.index]
+  unsubsetdata = olddata
+  if (length(subset.index)) {
+    unsubsetdata = unsubsetdata[-subset.index]
+  }
   olddata = olddata[subset.index]
 
   dfs = vlapply(newdata, is.data.frame)
