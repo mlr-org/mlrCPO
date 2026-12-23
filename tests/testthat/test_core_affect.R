@@ -129,3 +129,53 @@ test_that("selected columns get through", {
 
 
 })
+
+test_that("empty affect selection and empty data work across all dataformats", {
+
+  for (split in c("task", "no", "target", "most", "all", "factor", "onlyfactor", "ordered", "numeric")) {
+    dstrans = datasplitToDataformat(split)
+    cpo = makeCPOExtended("testempty", .dataformat = dstrans$dataformat,
+      .dataformat.factor.with.ordered = dstrans$dataformat.factor.with.ordered,
+      cpo.trafo = {
+        control = 0
+        data
+      }, cpo.retrafo = {
+        data
+      })(affect.type = character(0))
+
+    trafod = cpo.df5 %>>% cpo
+    expect_equal(cpo.df5 %>>% retrafo(trafod), cpo.df5)
+    expect_equal(getTaskData(cpo.df5c %>>% retrafo(trafod)), cpo.df5)
+    retrafo(trafod) = NULL
+    expect_equal(trafod, cpo.df5)
+
+    trafod = cpo.df5c %>>% cpo
+    expect_equal(cpo.df5 %>>% retrafo(trafod), cpo.df5)
+    expect_equal(cpo.df5[setdiff(names(cpo.df5), "F1")] %>>% retrafo(trafod), cpo.df5[setdiff(names(cpo.df5), "F1")])
+    expect_equal(getTaskData(cpo.df5c %>>% retrafo(trafod)), cpo.df5)
+    retrafo(trafod) = NULL
+    expect_equal(getTaskData(trafod), cpo.df5)
+
+    empty.df = data.frame()
+    empty.trafod = empty.df %>>% cpo
+    expect_equal(empty.df %>>% retrafo(empty.trafod), empty.df)
+    retrafo(empty.trafod) = NULL
+    expect_equal(empty.trafod, empty.df)
+
+    zero.row.df = iris[0, ]
+    zero.row.trafod = zero.row.df %>>% cpo
+    expect_equal(zero.row.df %>>% retrafo(zero.row.trafod), zero.row.df)
+    retrafo(zero.row.trafod) = NULL
+    expect_equal(zero.row.trafod, zero.row.df)
+  }
+
+  scaled.task = iris.task %>>% cpoScale(affect.type = "factor")
+  expect_equal(getTaskData(iris.task %>>% retrafo(scaled.task)), iris)
+  retrafo(scaled.task) = NULL
+  expect_equal(getTaskData(scaled.task), iris)
+
+  scaled.df = iris %>>% cpoScale(affect.type = "ordered")
+  expect_equal(iris %>>% retrafo(scaled.df), iris)
+  retrafo(scaled.df) = NULL
+  expect_equal(scaled.df, iris)
+})
